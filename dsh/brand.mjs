@@ -2,7 +2,7 @@
 // Idempotent. Patches files under dsh/node_modules (reapplied on every launch, undone by reinstalling).
 // A custom client build would be the long-term route.
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync, copyFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, copyFileSync, readdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -49,5 +49,15 @@ if (!h.includes(MARK)) {
 </script>
 </head>`);
   writeFileSync(idx, h);
+}
+// Hero headline (all locales) and boot-screen wordmark: plain string literals, safe to replace.
+const HERO = "Plan, run and review medical research";
+const conv = join(dirname(require.resolve("@deepseek-ai/dsh-client-ui-conversation/package.json")), "lib", "client.js");
+writeFileSync(conv, readFileSync(conv, "utf8").replace(/("hero\.headline":`)[^`]*(`)/g, `$1${HERO}$2`));
+const boot = join(dist, "assets");
+for (const f of readdirSync(boot)) {
+  if (!/^index-.*\.js$/.test(f)) continue;
+  const p = join(boot, f), t = readFileSync(p, "utf8");
+  if (t.includes('wordmark,"HARNESS"')) writeFileSync(p, t.replace('wordmark,"HARNESS"', 'wordmark,"medlab"'));
 }
 console.log(`med-lab brand applied to ${dist}`);
