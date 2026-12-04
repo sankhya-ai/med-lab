@@ -4,6 +4,7 @@ import http from "node:http";
 import { appendFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { MODELS, mock } from "./models.mjs";
+import { adapters } from "./formats.mjs";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const KEY = process.env.GATEWAY_API_KEY;
@@ -77,19 +78,17 @@ async function body(req) {
 
 async function run(name, input) {
   const m = MODELS[name];
+  const ad = adapters[name];
+  const req = ad.request(input); // validates input in mock mode too
   const base = process.env[m.env];
   if (!base) return mock(name, input);
   const headers = { "content-type": "application/json" };
   if (process.env.BACKEND_API_KEY) headers.authorization = `Bearer ${process.env.BACKEND_API_KEY}`;
-  const payload = m.kind === "chat"
-    ? { url: `${base}/v1/chat/completions`, json: { model: m.hfId,
-        messages: [{ role: "user", content: String(input.prompt ?? "") }], max_tokens: input.max_tokens ?? 1024 } }
-    : { url: `${base}${m.path}`, json: input };
-  const r = await fetch(payload.url, { method: "POST", headers, body: JSON.stringify(payload.json),
+  const json = ad.modelId ? { model: ad.modelId, ...req.json } : req.json;
+  const r = await fetch(`${base}${req.path}`, { method: "POST", headers, body: JSON.stringify(json),
     signal: AbortSignal.timeout(TIMEOUT_MS) });
   if (!r.ok) throw Object.assign(new Error(`backend ${name} returned ${r.status}`), { status: 502 });
-  const j = await r.json();
-  return { mock: false, model: name, output: m.kind === "chat" ? j.choices?.[0]?.message?.content : j };
+  return { mock: false, model: name, output: ad.parse(await r.json()) };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`)

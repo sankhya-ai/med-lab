@@ -1,0 +1,8 @@
+{
+  "name": "med-lab-runtime",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@deepseek-ai/dsh": "0.2.2-rc.5"
+  }
+}

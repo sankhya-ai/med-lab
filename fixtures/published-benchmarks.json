@@ -1,0 +1,17 @@
+{
+  "note": "Numbers published by the model authors. Used as reference points, not as our own measurements.",
+  "medgemma-2-4b": {
+    "source": "https://huggingface.co/google/medgemma-2-E4B-it (Benchmark Results)",
+    "text": { "MedQA (4-op) accuracy": 82.3, "MedMCQA accuracy": 63.8, "PubMedQA accuracy": 78.6, "MMLU Med macro accuracy": 81.6 },
+    "gemma-4-e4b-baseline": { "MedQA (4-op) accuracy": 74.0 }
+  },
+  "cellgemma-e4b": {
+    "source": "https://huggingface.co/google/cellgemma-e4b (Benchmark Results, Pearson delta)",
+    "Tahoe unseen perturbation": { "cellgemma": 0.56, "mean_shift_baseline": 0.26 },
+    "Norman both genes seen": { "cellgemma": 0.74, "mean_shift_baseline": 0.53 }
+  },
+  "medqa-fixture": {
+    "source": "https://huggingface.co/datasets/GBaker/MedQA-USMLE-4-options (test split, rows 0-24, fetched via the Hugging Face datasets server 4 Dec 2026)",
+    "note": "MedQA is published under MIT by its authors (Jin et al. 2020, arXiv 2009.13081); verify before redistributing."
+  }
+}
