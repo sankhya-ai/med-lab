@@ -1,5 +1,7 @@
 process.env.GATEWAY_API_KEY = "test-key";
 process.env.RESULTS_DIR = "/tmp/medlab-test-results";
+import { rmSync } from "node:fs";
+rmSync(process.env.RESULTS_DIR, { recursive: true, force: true }); // ledger assertions need a clean slate
 const { createServer } = await import("../gateway/server.mjs");
 import assert from "node:assert/strict";
 const s = createServer().listen(0);
@@ -27,5 +29,21 @@ const runs = await (await fetch(`${base}/v1/runs?limit=3`, { headers: H })).json
 assert.equal(runs.length, 3);
 assert.equal((await (await fetch(`${base}/v1/runs/${runs[0].id}`, { headers: H })).json()).id, runs[0].id);
 assert.equal((await fetch(`${base}/v1/runs/00000000-0000-0000-0000-000000000000`, { headers: H })).status, 404);
-console.log("ok: 6 models, auth, mock, logging");
+
+// The ledger fingerprints big payloads instead of storing them, and the list is summaries only.
+const image = `data:image/png;base64,${"A".repeat(200_000)}`;
+const big = await (await fetch(`${base}/v1/models/medgemma/run`, { method: "POST", headers: H,
+  body: JSON.stringify({ prompt: "read this x-ray", images: [image] }) })).json();
+assert.match(big.input.images[0], /^<elided image\/png, 200022 bytes, sha256:[0-9a-f]{16}>$/);
+assert.equal(big.input.prompt, "read this x-ray", "prompts stay verbatim: they are the auditable part");
+const full = await (await fetch(`${base}/v1/runs/${big.id}`, { headers: H })).json();
+assert.equal(full.input.images[0], big.input.images[0], "stored record matches what was returned");
+const listed = await (await fetch(`${base}/v1/runs?limit=20`, { headers: H })).json();
+const body20 = JSON.stringify(listed);
+assert.ok(!body20.includes("AAAA"), "no payload bytes in the list");
+assert.ok(body20.length < 4000, `list stays small, got ${body20.length} bytes`);
+assert.deepEqual(listed[0].input_keys, ["prompt", "images"]);
+assert.equal(listed[0].mock, true);
+assert.ok(listed[0].bytes < 10_000, "bytes reports the stored (elided) size, not the payload");
+console.log("ok: 6 models, auth, mock, logging, elided ledger, summary list");
 s.close();

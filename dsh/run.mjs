@@ -5,10 +5,19 @@ import { writeFileSync, mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createRequire } from "node:module";
 import { spawn } from "node:child_process";
 const here = dirname(fileURLToPath(import.meta.url));
+const require = createRequire(join(here, "package.json"));
 const overlay = join(mkdtempSync(join(tmpdir(), "medlab-dsh-")), "overlay.yml");
-const guidance = readFileSync(join(here, "plan-guidance.md"), "utf8");
+// Tools, registry and plan guidance all come from the med-lab-tools package (see med-lab-tools.ts).
+let guidance;
+try {
+  guidance = readFileSync(require.resolve("med-lab-tools/plan-guidance.md"), "utf8");
+} catch {
+  console.error("med-lab-tools is not installed. Run: cd dsh && npm install");
+  process.exit(1);
+}
 writeFileSync(overlay, `- insert:\n    - id: med-lab-tools\n      name: '${join(here, "med-lab-tools.ts")}'\n- id: plan-mode\n  config:\n    section: ${JSON.stringify(guidance)}\n`);
 await import("./brand.mjs");
 const bin = join(here, "node_modules", ".bin", "dsh");

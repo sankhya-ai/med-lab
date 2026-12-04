@@ -6,7 +6,7 @@ Models: MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2. You host them
 
 ## Layout
 - `gateway/`: HTTP gateway with API-key auth, per-model adapters (mock until a backend URL is set), run ledger.
-- `dsh/`: the med-lab tools plugin (`med-lab-tools.ts`), lab plan guidance (`plan-guidance.md`), launcher (`run.mjs`, also the `med-lab` command).
+- `dsh/`: the med-lab tools plugin (`med-lab-tools.ts`) and launcher (`run.mjs`, also the `med-lab` command). The tools, the capability registry and the plan guidance come from the [med-lab-tools](https://github.com/sankhya-ai/med-lab-tools) package, which serves the same tools over MCP; the plugin only adapts them to dsh.
 - `skills/`: lab workflow skills (plan-and-verify, med-research).
 - `eval/`, `fixtures/`: MedQA smoke check (25 public questions).
 - `ondevice/`: uncompiled Swift package for on-device MedGemma (Mac/iOS), source only.
@@ -28,6 +28,8 @@ UI branding ("sankhya medlab" logo, wordmark, title, favicon) is applied by `dsh
 
 ## Go live
 Set one URL per model on the gateway and it switches from mock to real for that model: `MEDGEMMA_URL`, `CELLGEMMA_URL`, `TXGEMMA_URL` (vLLM), `OPENFOLD3_URL`, `BOLTZ2_URL`, `EVO2_URL` (NVIDIA NIM). Every run is appended to `results/runs.jsonl`.
+
+The ledger keeps prompts verbatim but replaces anything over `LEDGER_MAX_FIELD` (4096 chars) and any `data:` URI with `<elided image/png, 200022 bytes, sha256:...>`, so a run stays provable without storing the image. `GET /v1/runs` returns one summary per run; `GET /v1/runs/:id` returns the whole record.
 
 ## Status
 Checked: gateway tests pass; the app boots with the med-lab tools loaded; the plan review screen shows a lab plan (driven by the scripted server above). Not checked: a real model calling the tools, any real backend. The runtime is a developer preview. The app UI still carries the runtime's own logo and title; renaming those needs a custom client build.

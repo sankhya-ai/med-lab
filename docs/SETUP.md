@@ -9,6 +9,7 @@ Research use only. Not a medical device. Not for clinical decisions. Do not send
 | Hugging Face token | huggingface.co/settings/tokens, after accepting the licence on each model page (MedGemma 2, CellGemma, TxGemma are gated) | the GPU host downloads weights |
 | `NGC_API_KEY` | ngc.nvidia.com | pulling the OpenFold3, Boltz-2 and Evo 2 NIM containers |
 | `BACKEND_API_KEY` (optional) | you choose | gateway to backend bearer token |
+| `LEDGER_MAX_FIELD` (optional) | default 4096 | longer strings, and all `data:` URIs, are stored in the ledger as a size plus sha256 instead of verbatim |
 
 Put keys in environment variables or a secret manager. Never commit them.
 
