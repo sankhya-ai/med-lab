@@ -9,6 +9,29 @@ export const CELLGEMMA_PREAMBLE =
   "Global prediction:' and you need to predict the residual from that mean " +
   "to the true final expression.";
 
+// An image is what its bytes say it is, not what its data: URI claims. A caller that
+// base64-encodes a local file guesses the media type from the filename, so the declared
+// type is attacker- (or mistake-) controlled: cp /etc/passwd x.png would otherwise be
+// accepted as a PNG and forwarded to the model. Checked here because this is the last
+// point before the bytes leave for a backend.
+const SIGNATURES = {
+  "image/png": (b) => b.length >= 8 && b.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])),
+  "image/jpeg": (b) => b.length >= 3 && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff,
+  "image/webp": (b) => b.length >= 12 && b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP",
+};
+
+export function checkImage(uri) {
+  if (/^https?:\/\//.test(uri)) return uri; // a remote URL is fetched by the backend, not us
+  const m = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]*)$/.exec(uri);
+  if (!m) throw bad("image must be an http(s) URL or a base64 data URI (png, jpeg or webp)");
+  let bytes;
+  try { bytes = Buffer.from(m[2], "base64"); } catch { throw bad("image data URI is not valid base64"); }
+  if (!bytes.length) throw bad("image data URI is empty");
+  if (!SIGNATURES[m[1]](bytes))
+    throw bad(`image is declared ${m[1]} but its bytes are not ${m[1]}: send a real image`);
+  return uri;
+}
+
 const PROTEIN = /^[ACDEFGHIKLMNPQRSTVWYX]+$/;
 const DNA = /^[ACGT]+$/;
 const RNA = /^[ACGU]+$/;
@@ -21,8 +44,7 @@ export const adapters = {
       if (typeof input.prompt !== "string" || !input.prompt) throw bad("prompt is required");
       const images = input.images ?? [];
       if (!Array.isArray(images) || images.length > 8) throw bad("images must be an array of at most 8");
-      for (const u of images)
-        if (!/^(https?:\/\/|data:image\/(png|jpeg|webp);base64,)/.test(u)) throw bad("image must be an http(s) URL or a base64 data URI");
+      for (const u of images) checkImage(u);
       const content = images.length
         ? [...images.map((url) => ({ type: "image_url", image_url: { url } })), { type: "text", text: input.prompt }]
         : input.prompt;

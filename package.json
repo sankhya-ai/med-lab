@@ -6,7 +6,7 @@
   "license": "MIT",
   "scripts": {
     "gateway": "node gateway/server.mjs",
-    "test": "node test/smoke.mjs && node test/contract.mjs && node test/dsh-plugin.mjs",
+    "test": "node test/ledger.mjs && node test/smoke.mjs && node test/contract.mjs && node test/dsh-plugin.mjs && node test/brand.mjs",
     "eval:medqa": "node eval/medqa.mjs",
     "dsh": "node dsh/run.mjs",
     "start": "node dsh/run.mjs",

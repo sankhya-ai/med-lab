@@ -29,7 +29,7 @@ UI branding ("sankhya medlab" logo, wordmark, title, favicon) is applied by `dsh
 ## Go live
 Set one URL per model on the gateway and it switches from mock to real for that model: `MEDGEMMA_URL`, `CELLGEMMA_URL`, `TXGEMMA_URL` (vLLM), `OPENFOLD3_URL`, `BOLTZ2_URL`, `EVO2_URL` (NVIDIA NIM). Every run is appended to `results/runs.jsonl`.
 
-The ledger keeps prompts verbatim but replaces anything over `LEDGER_MAX_FIELD` (4096 chars) and any `data:` URI with `<elided image/png, 200022 bytes, sha256:...>`, so a run stays provable without storing the image. `GET /v1/runs` returns one summary per run; `GET /v1/runs/:id` returns the whole record.
+The ledger keeps prompts verbatim but replaces anything over `LEDGER_MAX_FIELD` (4096 chars) and any `data:` URI with `<elided image/png, 200022 bytes, sha256:...>`, so a run stays provable without storing the image. `GET /v1/runs` returns one summary per run; `GET /v1/runs/:id` returns the whole record. Both read backwards from the end of the file and stop when they have what they need, so ledger size does not slow them down.
 
 ## Status
 Checked: gateway tests pass; the app boots with the med-lab tools loaded; the plan review screen shows a lab plan (driven by the scripted server above). Not checked: a real model calling the tools, any real backend. The runtime is a developer preview. The app UI still carries the runtime's own logo and title; renaming those needs a custom client build.

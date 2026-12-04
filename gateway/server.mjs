@@ -1,10 +1,11 @@
 // Med-lab gateway: one API-key-protected HTTP front for all six models.
 // No dependencies. Run: GATEWAY_API_KEY=... node gateway/server.mjs
 import http from "node:http";
-import { appendFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
+import { mkdirSync } from "node:fs";
 import { createHash, randomUUID, timingSafeEqual } from "node:crypto";
 import { MODELS, mock } from "./models.mjs";
 import { adapters } from "./formats.mjs";
+import * as ledger from "./ledger.mjs";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const KEY = process.env.GATEWAY_API_KEY;
@@ -15,6 +16,8 @@ const MAX_BODY = 1_000_000;
 // Strings longer than this are fingerprinted instead of stored verbatim. Keeps prompts
 // (the part worth auditing) and drops base64 images and long sequences.
 const MAX_FIELD = Number(process.env.LEDGER_MAX_FIELD ?? 4096);
+// Compared as fixed-width digests so neither the key nor its length leaks through timing.
+const KEY_DIGEST = KEY ? createHash("sha256").update(KEY).digest() : null;
 
 export function createServer() {
   if (!KEY) throw new Error("GATEWAY_API_KEY is required");
@@ -35,11 +38,11 @@ export function createServer() {
       // so reading the ledger cannot pour megabytes of payload into an agent's context.
       if (req.method === "GET" && url.pathname === "/v1/runs") {
         const n = Math.min(Number(url.searchParams.get("limit") ?? 20), 200);
-        return send(200, readRuns().slice(-n).reverse().map(summary));
+        return send(200, ledger.list(LOG, n).map(summary));
       }
       const rm = url.pathname.match(/^\/v1\/runs\/([0-9a-f-]{36})$/);
       if (req.method === "GET" && rm) {
-        const hit = readRuns().find((r) => r.id === rm[1]);
+        const hit = ledger.get(LOG, rm[1]);
         return hit ? send(200, hit) : send(404, { error: "run not found" });
       }
       const m = url.pathname.match(/^\/v1\/models\/([a-z0-9]+)\/run$/);
@@ -50,7 +53,7 @@ export function createServer() {
         const id = randomUUID();
         const out = await run(name, input);
         const record = { id, ts: new Date().toISOString(), model: name, input: elide(input), result: out, notice: BANNER };
-        appendFileSync(`${LOG}/runs.jsonl`, JSON.stringify(record) + "\n");
+        ledger.append(LOG, record);
         return send(200, record);
       }
       send(404, { error: "not found" });
@@ -80,16 +83,9 @@ export function summary(r) {
     input_keys: Object.keys(r.input ?? {}), bytes: Buffer.byteLength(JSON.stringify(r)), notice: r.notice };
 }
 
-function readRuns() {
-  const f = `${LOG}/runs.jsonl`;
-  if (!existsSync(f)) return [];
-  return readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
-}
-
 function authed(req) {
-  const got = Buffer.from((req.headers.authorization ?? "").replace(/^Bearer /, ""));
-  const want = Buffer.from(KEY);
-  return got.length === want.length && timingSafeEqual(got, want);
+  const presented = (req.headers.authorization ?? "").replace(/^Bearer /, "");
+  return timingSafeEqual(createHash("sha256").update(presented).digest(), KEY_DIGEST);
 }
 
 async function body(req) {

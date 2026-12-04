@@ -10,12 +10,30 @@ const gw = createServer().listen(0); const base = `http://127.0.0.1:${gw.address
 const H = { authorization: "Bearer k", "content-type": "application/json" };
 const run = async (m, body) => { const r = await fetch(`${base}/v1/models/${m}/run`, { method: "POST", headers: H, body: JSON.stringify(body) }); return { status: r.status, j: await r.json() }; };
 
+const b64 = (s) => Buffer.from(s).toString("base64");
+const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0]);
+const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0]);
+const WEBP = Buffer.concat([Buffer.from("RIFF"), Buffer.from([0, 0, 0, 0]), Buffer.from("WEBP"), Buffer.from([0, 0])]);
+
 // MedGemma text and image (image goes before text)
 let r = await run("medgemma", { prompt: "q" }); assert.equal(r.j.result.output, "B"); assert.equal(r.j.result.mock, false);
-r = await run("medgemma", { prompt: "q", images: ["data:image/png;base64,AAAA"] }); assert.equal(r.j.result.output, "image seen");
+r = await run("medgemma", { prompt: "q", images: [`data:image/png;base64,${PNG.toString("base64")}`] }); assert.equal(r.j.result.output, "image seen");
 const chat = seen.filter((s) => s.path === "/v1/chat/completions").at(-1).body;
 assert.equal(chat.model, "google/medgemma-2-E4B-it"); assert.equal(chat.top_k, 64); assert.equal(chat.messages[0].content[0].type, "image_url");
 assert.equal((await run("medgemma", { prompt: "q", images: ["file:///etc/passwd"] })).status, 400);
+
+// An image is validated by its bytes, not its declared type: a non-image relabelled as a
+// PNG (cp /etc/passwd x.png, which the client would label image/png from the extension)
+// must not reach a backend.
+const img = async (uri) => (await run("medgemma", { prompt: "q", images: [uri] })).status;
+assert.equal(await img(`data:image/png;base64,${b64("root:x:0:0:root:/root:/bin/bash\n")}`), 400, "passwd relabelled as png");
+assert.equal(await img(`data:image/png;base64,${JPEG.toString("base64")}`), 400, "jpeg bytes declared png");
+assert.equal(await img("data:image/png;base64,"), 400, "empty payload");
+assert.equal(await img(`data:image/gif;base64,${b64("GIF89a")}`), 400, "unsupported type");
+assert.equal(await img(`data:image/png;base64,${PNG.toString("base64")}`), 200, "real png");
+assert.equal(await img(`data:image/jpeg;base64,${JPEG.toString("base64")}`), 200, "real jpeg");
+assert.equal(await img(`data:image/webp;base64,${WEBP.toString("base64")}`), 200, "real webp");
+assert.equal(await img("https://example.org/chest.png"), 200, "remote URL passes through");
 
 // TxGemma: the documented BBB prompt shape
 const tx = "Instructions: Answer the following question about drug properties.\nContext: BBB.\nQuestion: Given a drug SMILES string, predict whether it\n(A) does not cross the BBB (B) crosses the BBB\nDrug SMILES: CN1C(=O)CN=C(C2=CCCCC2)c2cc(Cl)ccc21\nAnswer:";
@@ -41,5 +59,5 @@ assert.ok(seen.at(-1).body.inputs[0].molecules[0].msa.main.a3m.alignment.startsW
 r = await run("evo2", { sequence: "ACGTACGT", num_tokens: 8 }); assert.equal(r.j.result.output.sequence, "ACGTACGT");
 assert.equal((await run("evo2", { sequence: "ACGU" })).status, 400);
 
-console.log("ok: contract tests (6 models, formats, validation)");
+console.log("ok: contract tests (6 models, formats, validation, image signatures)");
 gw.close(); srv.close();

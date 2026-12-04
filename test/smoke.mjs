@@ -31,16 +31,19 @@ assert.equal((await (await fetch(`${base}/v1/runs/${runs[0].id}`, { headers: H }
 assert.equal((await fetch(`${base}/v1/runs/00000000-0000-0000-0000-000000000000`, { headers: H })).status, 404);
 
 // The ledger fingerprints big payloads instead of storing them, and the list is summaries only.
-const image = `data:image/png;base64,${"A".repeat(200_000)}`;
+// A real PNG signature: the gateway checks an image's bytes, not its declared type.
+const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(150_000, 7)]);
+const image = `data:image/png;base64,${png.toString("base64")}`;
 const big = await (await fetch(`${base}/v1/models/medgemma/run`, { method: "POST", headers: H,
   body: JSON.stringify({ prompt: "read this x-ray", images: [image] }) })).json();
-assert.match(big.input.images[0], /^<elided image\/png, 200022 bytes, sha256:[0-9a-f]{16}>$/);
+assert.match(big.input.images[0],
+  new RegExp(`^<elided image/png, ${Buffer.byteLength(image)} bytes, sha256:[0-9a-f]{16}>$`));
 assert.equal(big.input.prompt, "read this x-ray", "prompts stay verbatim: they are the auditable part");
 const full = await (await fetch(`${base}/v1/runs/${big.id}`, { headers: H })).json();
 assert.equal(full.input.images[0], big.input.images[0], "stored record matches what was returned");
 const listed = await (await fetch(`${base}/v1/runs?limit=20`, { headers: H })).json();
 const body20 = JSON.stringify(listed);
-assert.ok(!body20.includes("AAAA"), "no payload bytes in the list");
+assert.ok(!body20.includes(png.toString("base64").slice(64, 128)), "no payload bytes in the list");
 assert.ok(body20.length < 4000, `list stays small, got ${body20.length} bytes`);
 assert.deepEqual(listed[0].input_keys, ["prompt", "images"]);
 assert.equal(listed[0].mock, true);
