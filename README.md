@@ -5,6 +5,7 @@ A biomedical research agent harness. Research use only. Not a medical device. No
 It is a trimmed fork of the [pi agent](https://github.com/earendil-works/pi) (MIT, Copyright Earendil Inc., see LICENSE) with a med-lab package bundled in. Six model tools (MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2) sit behind one API-key gateway you host.
 
 ## Layout
+- `ondevice/`: uncompiled Swift package for on-device MedGemma (Mac/iOS), source only.
 - `packages/med-lab`: launcher (`medlab`), extension, skills, system prompt, gateway, eval, tests. Start here.
 - `packages/coding-agent`, `agent`, `ai`, `tui`, `schema`, `telemetry`, `codemode`, `mcp`: the agent runtime, kept from upstream.
 
