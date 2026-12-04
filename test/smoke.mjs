@@ -15,5 +15,9 @@ for (const m of list) {
   assert.equal(r.status, 200); assert.equal(j.result.mock, true); assert.ok(j.notice);
 }
 assert.equal((await fetch(`${base}/v1/models/nope/run`, { method: "POST", headers: H, body: "{}" })).status, 404);
+const runs = await (await fetch(`${base}/v1/runs?limit=3`, { headers: H })).json();
+assert.equal(runs.length, 3);
+assert.equal((await (await fetch(`${base}/v1/runs/${runs[0].id}`, { headers: H })).json()).id, runs[0].id);
+assert.equal((await fetch(`${base}/v1/runs/00000000-0000-0000-0000-000000000000`, { headers: H })).status, 404);
 console.log("ok: 6 models, auth, mock, logging");
 s.close();

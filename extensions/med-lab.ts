@@ -1,5 +1,6 @@
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
+import { search, REGISTRY } from "./registry.ts";
 
 // Configure with MEDLAB_URL (default http://localhost:8787) and MEDLAB_API_KEY.
 const NOTICE = "Research use only. Not for clinical decisions.";
@@ -27,7 +28,39 @@ async function call(id: string, input: unknown, signal?: AbortSignal) {
   return r.json();
 }
 
+async function get(path: string, signal?: AbortSignal) {
+  const key = process.env.MEDLAB_API_KEY;
+  if (!key) throw new Error("MEDLAB_API_KEY is not set");
+  const base = process.env.MEDLAB_URL ?? "http://localhost:8787";
+  const r = await fetch(`${base}${path}`, { headers: { authorization: `Bearer ${key}` }, signal });
+  if (!r.ok) throw new Error(`med-lab gateway ${r.status}: ${await r.text()}`);
+  return r.json();
+}
+
 export default function (pi: ExtensionAPI) {
+  pi.registerTool({
+    name: "lab_search",
+    label: "lab_search",
+    description: "Find which lab model fits a task. Returns candidates with cost and input format. Call this before running a model.",
+    parameters: Type.Object({ query: Type.String({ description: "What you need to do" }) }),
+    async execute(_id, params: { query: string }) {
+      const hits = search(params.query);
+      const list = hits.length ? hits : REGISTRY;
+      return { content: [{ type: "text", text: JSON.stringify(list, null, 2) }], details: {} };
+    },
+  });
+
+  pi.registerTool({
+    name: "lab_runs",
+    label: "lab_runs",
+    description: "Read the audit ledger: list recent runs, or fetch one by id. Use it to cite what was run and compare results.",
+    parameters: Type.Object({ id: Type.Optional(Type.String({ description: "Run id; omit to list recent" })) }),
+    async execute(_id, params: { id?: string }, signal) {
+      const out = await get(params.id ? `/v1/runs/${params.id}` : "/v1/runs?limit=20", signal);
+      return { content: [{ type: "text", text: JSON.stringify(out, null, 2) }], details: {} };
+    },
+  });
+
   for (const t of TOOLS) {
     pi.registerTool({
       name: t.id,
