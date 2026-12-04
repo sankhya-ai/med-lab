@@ -1,4 +1,4 @@
-# med-lab-mcp
+# med-lab-tools (MCP server)
 
 Medical research lab tools as a harness-neutral [MCP](https://modelcontextprotocol.io) server (stdio). Research use only. Not for clinical decisions.
 
@@ -15,19 +15,19 @@ Plugin (tools plus the two lab skills):
 
 ```
 export MEDLAB_API_KEY=...        # and MEDLAB_URL if the gateway is not local
-claude --plugin-dir <repo>/packages/med-lab-mcp
+claude --plugin-dir <repo>/med-lab-tools
 ```
 
 Or only the MCP server, for all your projects:
 
 ```
-claude mcp add med-lab --scope user -e MEDLAB_API_KEY=... -e MEDLAB_URL=http://localhost:8787 -- node <repo>/packages/med-lab-mcp/server/med-lab-mcp.mjs
+claude mcp add med-lab --scope user -e MEDLAB_API_KEY=... -e MEDLAB_URL=http://localhost:8787 -- node <repo>/med-lab-tools/server/med-lab-mcp.mjs
 ```
 
 ## Codex
 
 ```
-codex mcp add med-lab --env MEDLAB_API_KEY=... --env MEDLAB_URL=http://localhost:8787 -- node <repo>/packages/med-lab-mcp/server/med-lab-mcp.mjs
+codex mcp add med-lab --env MEDLAB_API_KEY=... --env MEDLAB_URL=http://localhost:8787 -- node <repo>/med-lab-tools/server/med-lab-mcp.mjs
 ```
 
 Or in `~/.codex/config.toml`:
@@ -35,7 +35,7 @@ Or in `~/.codex/config.toml`:
 ```toml
 [mcp_servers.med-lab]
 command = "node"
-args = ["<repo>/packages/med-lab-mcp/server/med-lab-mcp.mjs"]
+args = ["<repo>/med-lab-tools/server/med-lab-mcp.mjs"]
 
 [mcp_servers.med-lab.env]
 MEDLAB_API_KEY = "..."
@@ -47,14 +47,14 @@ MEDLAB_URL = "http://localhost:8787"
 ```json
 { "mcpServers": { "med-lab": {
   "command": "node",
-  "args": ["<repo>/packages/med-lab-mcp/server/med-lab-mcp.mjs"],
+  "args": ["<repo>/med-lab-tools/server/med-lab-mcp.mjs"],
   "env": { "MEDLAB_API_KEY": "...", "MEDLAB_URL": "http://localhost:8787" }
 } } }
 ```
 
 ## dsh (the med-lab app)
 
-`dsh/med-lab-tools.ts` imports the same tool definitions (`src/tools.mjs`), so the app and MCP clients share one implementation. `npm start` loads it.
+`dsh/lab-tools-plugin.ts` imports the same tool definitions (`src/tools.mjs`), so the app and MCP clients share one implementation. `npm start` loads it.
 
 ## Tests
 

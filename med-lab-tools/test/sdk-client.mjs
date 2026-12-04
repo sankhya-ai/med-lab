@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
 import { fileURLToPath } from "node:url";
-const root = fileURLToPath(new URL("../../..", import.meta.url));
+const root = fileURLToPath(new URL("../..", import.meta.url));
 process.env.GATEWAY_API_KEY = "test-key"; process.env.RESULTS_DIR = "/tmp/medlab-mcp-sdk-results";
 const { createServer } = await import(root + "gateway/server.mjs");
 const gw = createServer().listen(0);
