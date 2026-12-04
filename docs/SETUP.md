@@ -9,6 +9,7 @@ Research use only. Not a medical device. Not for clinical decisions. Do not send
 | Hugging Face token | huggingface.co/settings/tokens, after accepting the licence on each model page (MedGemma 2, CellGemma, TxGemma are gated) | the GPU host downloads weights |
 | `NGC_API_KEY` | ngc.nvidia.com | pulling the OpenFold3, Boltz-2 and Evo 2 NIM containers |
 | `BACKEND_API_KEY` (optional) | you choose | gateway to backend bearer token |
+| `LEDGER_MAX_FIELD` (optional) | default 4096 | longer strings, and all `data:` URIs, are stored in the ledger as a size plus sha256 instead of verbatim |
 
 Put keys in environment variables or a secret manager. Never commit them.
 
@@ -33,12 +34,16 @@ Not covered here (by request): deploy scripts for the GPU hosts. GPU needs: Open
 - OpenFold3 NIM: https://docs.nvidia.com/nim/bionemo/openfold3/example-requests
 - Evo 2 NIM: https://docs.nvidia.com/nim/bionemo/evo2/latest/endpoints.html
 
+## Images
+MedGemma image input is checked by signature, not by the declared media type: a `data:` URI must carry real PNG, JPEG or WebP bytes. The tool client sniffs a local file's bytes before encoding it, so a file with a misleading extension is refused instead of being sent as an image. `http(s)` URLs are passed to the backend unchecked.
+
 ## Tests
 - `npm test`: gateway smoke test, and contract tests against mock backends that follow the documented formats (request checks and documented response shapes).
 - `npm run eval:medqa`: 25 public MedQA items against a live MedGemma backend, compared with Google's published 82.3% (MedGemma 2 4B). 25 items is a smoke check only. Published reference numbers are in `fixtures/published-benchmarks.json`.
 
 ## Known gaps
 - No real backend has been called. All backend formats come from documentation, not from a live run.
+- `dsh/brand.mjs` is pinned to the dsh client build in `dsh/package.json`. If a patch stops matching it prints a warning naming the file and what it looked for; `MEDLAB_BRAND_STRICT=1` makes that a non-zero exit.
 - vLLM support for CellGemma's extended 20K gene vocabulary and the `<|turn>` wrapper was not verified.
 - NIM responses beyond the documented fields (OpenFold3 score names) are passed through, not interpreted.
 - No labelled TxGemma or CellGemma benchmark data is bundled; the TDC and CellGemma datasets are large and have their own licences.
