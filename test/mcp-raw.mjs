@@ -5,7 +5,7 @@ import { spawn } from "node:child_process";
 import { createInterface } from "node:readline";
 const { createServer } = await import("../gateway/server.mjs");
 const gw = createServer().listen(0);
-const child = spawn("node", ["packages/med-lab-mcp/server/med-lab-mcp.mjs"], { env: { ...process.env, MEDLAB_URL: `http://127.0.0.1:${gw.address().port}`, MEDLAB_API_KEY: "test-key" }, stdio: ["pipe", "pipe", "inherit"] });
+const child = spawn("node", ["med-lab-tools/server/med-lab-mcp.mjs"], { env: { ...process.env, MEDLAB_URL: `http://127.0.0.1:${gw.address().port}`, MEDLAB_API_KEY: "test-key" }, stdio: ["pipe", "pipe", "inherit"] });
 const pending = new Map(); let n = 0;
 createInterface({ input: child.stdout }).on("line", (l) => { const m = JSON.parse(l); pending.get(m.id)?.(m); });
 const rpc = (method, params) => new Promise((res) => { const id = ++n; pending.set(id, res); child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id, method, params }) + "\n"); });
