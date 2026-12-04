@@ -10,12 +10,12 @@ export interface Capability {
 }
 
 export const REGISTRY: Capability[] = [
-  { id: "medgemma", summary: "Medical text reasoning (MedGemma 2).", useFor: ["clinical text", "literature question", "differential", "summarize"], cost: "low", input: "{prompt}" },
-  { id: "cellgemma", summary: "Cell response to perturbation (CellGemma).", useFor: ["cell", "perturbation", "gene expression", "drug response"], cost: "low", input: "{prompt}" },
-  { id: "txgemma", summary: "Therapeutic property prediction (TxGemma).", useFor: ["smiles", "toxicity", "admet", "binding", "drug-likeness"], cost: "low", input: "{prompt}" },
-  { id: "openfold3", summary: "Biomolecular structure prediction (OpenFold3).", useFor: ["protein structure", "complex", "fold"], cost: "high", input: "NIM request JSON" },
-  { id: "boltz2", summary: "Structure plus binding affinity (Boltz-2).", useFor: ["affinity", "docking", "ligand", "binding"], cost: "high", input: "NIM request JSON" },
-  { id: "evo2", summary: "Genomic sequence modelling (Evo 2).", useFor: ["dna", "genome", "variant", "sequence"], cost: "high", input: "NIM request JSON" },
+  { id: "medgemma", summary: "Medical text reasoning (MedGemma 2).", useFor: ["clinical text", "literature question", "differential", "summarize"], cost: "low", input: "{prompt, images?}" },
+  { id: "cellgemma", summary: "Cell response to perturbation (CellGemma). Non-conversational.", useFor: ["cell", "perturbation", "gene expression", "drug response"], cost: "low", input: "{perturbation, source_genes[], mean_global_genes[]}" },
+  { id: "txgemma", summary: "Therapeutic property prediction (TxGemma).", useFor: ["smiles", "toxicity", "admet", "binding", "drug-likeness"], cost: "low", input: "{task_prompt} in TDC format (Instructions: ... Answer:)" },
+  { id: "openfold3", summary: "Biomolecular structure prediction (OpenFold3).", useFor: ["protein structure", "complex", "fold"], cost: "high", input: "{molecules[]}" },
+  { id: "boltz2", summary: "Structure plus binding affinity (Boltz-2).", useFor: ["affinity", "docking", "ligand", "binding"], cost: "high", input: "{polymers[], ligands[]}" },
+  { id: "evo2", summary: "Genomic sequence modelling (Evo 2).", useFor: ["dna", "genome", "variant", "sequence"], cost: "high", input: "{sequence, num_tokens?}" },
 ];
 
 export function search(query: string): Capability[] {

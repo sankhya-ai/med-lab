@@ -22,3 +22,6 @@ Every run is appended to `results/runs.jsonl`.
 
 ## Harness design
 Built on three mechanisms the MedicalHarness study (arXiv 2610.05778) isolates: tool exposure (models found via `lab_search`, not all listed), planning (`plan-and-verify` skill) and context (every run in an auditable ledger, read back with `lab_runs`). Pattern borrowed from Biomni (Science, 2026): plan the task, find tools, run, keep an auditable record.
+
+## Real backends
+See docs/SETUP.md for keys, URLs and the formats each adapter follows. `npm test` runs the smoke and contract tests.

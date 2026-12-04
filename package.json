@@ -2,16 +2,23 @@
   "name": "pi-med-lab",
   "version": "0.1.0",
   "description": "Pi package: medical research lab tools (MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2) behind an API-key gateway",
-  "keywords": ["pi-package"],
+  "keywords": [
+    "pi-package"
+  ],
   "type": "module",
   "license": "MIT",
   "scripts": {
     "gateway": "node gateway/server.mjs",
-    "test": "node test/smoke.mjs"
+    "test": "node test/smoke.mjs && node test/contract.mjs",
+    "eval:medqa": "node eval/medqa.mjs"
   },
   "pi": {
-    "extensions": ["./extensions/med-lab.ts"],
-    "skills": ["./skills"]
+    "extensions": [
+      "./extensions/med-lab.ts"
+    ],
+    "skills": [
+      "./skills"
+    ]
   },
   "peerDependencies": {
     "@earendil-works/pi-coding-agent": "*",
