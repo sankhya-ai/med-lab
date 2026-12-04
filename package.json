@@ -1,36 +1,18 @@
 {
-	"name": "medlab-harness",
-	"private": true,
-	"type": "module",
-	"workspaces": [
-		"packages/*"
-	],
-	"scripts": {
-		"build": "cd packages/telemetry && npm run build && cd ../schema && npm run build && cd ../tui && npm run build && cd ../codemode && npm run build && cd ../mcp && npm run build && cd ../ai && npm run build && cd ../agent && npm run build && cd ../coding-agent && npm run build",
-		"build:offline": "cd packages/telemetry && npm run build && cd ../schema && npm run build && cd ../tui && npm run build && cd ../codemode && npm run build && cd ../mcp && npm run build && cd ../ai && npm run build:offline && cd ../agent && npm run build && cd ../coding-agent && npm run build",
-		"check:ts-imports": "node scripts/check-ts-relative-imports.mjs",
-		"check:runtime-deps": "node scripts/check-runtime-deps.mjs",
-		"check:pinned-deps": "node scripts/check-pinned-deps.mjs",
-		"clean": "npm run clean --workspaces --if-present",
-		"generate:models": "npm --prefix packages/ai run generate-models",
-		"hydrate:model-data": "npm --prefix packages/ai run hydrate-model-data",
-		"check:model-data": "npm --prefix packages/ai run check:model-data",
-		"test": "npm run test --workspaces --if-present",
-		"check": "node scripts/biome-check.mjs --write && npm run check:pinned-deps && npm run check:runtime-deps && npm run check:ts-imports && tsc --noEmit"
-	},
-	"devDependencies": {
-		"@biomejs/biome": "2.3.5",
-		"@biomejs/wasm-nodejs": "2.3.5",
-		"@types/node": "22.19.19",
-		"esbuild": "0.28.2",
-		"typescript": "7.0.2",
-		"yaml": "2.9.0"
-	},
-	"engines": {
-		"node": ">=22.19.0"
-	},
-	"version": "0.0.3",
-	"overrides": {
-		"protobufjs": "7.6.6"
-	}
+  "name": "med-lab",
+  "version": "0.1.0",
+  "description": "Med-Lab: a medical research lab harness. Gateway for MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2, lab tools, plan review, skills, eval.",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "gateway": "node gateway/server.mjs",
+    "test": "node test/smoke.mjs && node test/contract.mjs",
+    "eval:medqa": "node eval/medqa.mjs",
+    "dsh": "node dsh/run.mjs",
+    "start": "node dsh/run.mjs",
+    "demo:scripted-llm": "node test/scripted-llm.mjs"
+  },
+  "bin": {
+    "med-lab": "dsh/run.mjs"
+  }
 }
