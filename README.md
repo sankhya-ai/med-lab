@@ -24,6 +24,8 @@ Set a model key in the app's settings (or `DEEPSEEK_API_KEY` in the environment)
 
 To see the plan review without a model key, run `npm run demo:scripted-llm` and start the app with `DEEPSEEK_API_KEY=x DEEPSEEK_BASE_URL=http://127.0.0.1:9191`. That server is a script, not a model.
 
+UI branding ("sankhya medlab" logo, wordmark, title, favicon) is applied by `dsh/brand.mjs`, which patches the installed client on every launch. A custom client build would be sturdier; it is blocked for now by the native addon build.
+
 ## Go live
 Set one URL per model on the gateway and it switches from mock to real for that model: `MEDGEMMA_URL`, `CELLGEMMA_URL`, `TXGEMMA_URL` (vLLM), `OPENFOLD3_URL`, `BOLTZ2_URL`, `EVO2_URL` (NVIDIA NIM). Every run is appended to `results/runs.jsonl`.
 

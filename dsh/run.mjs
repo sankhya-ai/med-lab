@@ -10,5 +10,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const overlay = join(mkdtempSync(join(tmpdir(), "medlab-dsh-")), "overlay.yml");
 const guidance = readFileSync(join(here, "plan-guidance.md"), "utf8");
 writeFileSync(overlay, `- insert:\n    - id: med-lab-tools\n      name: '${join(here, "med-lab-tools.ts")}'\n- id: plan-mode\n  config:\n    section: ${JSON.stringify(guidance)}\n`);
+await import("./brand.mjs");
 const bin = join(here, "node_modules", ".bin", "dsh");
 spawn(bin, ["--profile", "web", "--patch", overlay, ...process.argv.slice(2)], { stdio: "inherit" }).on("exit", (c) => process.exit(c ?? 1));
