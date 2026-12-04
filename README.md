@@ -2,6 +2,8 @@
 
 A medical research lab: one agent app with six biomedical models as tools, a plan review step, and an audit ledger of every run. Research use only. Not a medical device. Not for clinical decisions.
 
+**Built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** (MIT), installed from npm as `@deepseek-ai/dsh`. The agent loop, the plan review step and the whole web UI are theirs; this repo adds the gateway, the six model tools, the lab skills and the run ledger. The UI you see is their client, rebranded at launch by `dsh/brand.mjs`. Not affiliated with or endorsed by DeepSeek.
+
 Models: MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2. You host them and call them through one API-key gateway.
 
 ## Layout
@@ -35,4 +37,7 @@ The ledger keeps prompts verbatim but replaces anything over `LEDGER_MAX_FIELD` 
 Checked: gateway tests pass; the app boots with the med-lab tools loaded; the plan review screen shows a lab plan (driven by the scripted server above). Not checked: a real model calling the tools, any real backend. The runtime is a developer preview. The app UI still carries the runtime's own logo and title; renaming those needs a custom client build.
 
 ## Credits
-Built on [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) (MIT), installed from npm. Not affiliated with or endorsed by DeepSeek.
+- **[DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)** (MIT), installed from npm as `@deepseek-ai/dsh` — the agent runtime, plan review and web client this app runs on. `dsh/med-lab-tools.ts` is a plugin for it; `dsh/brand.mjs` rebrands its client at launch. Not affiliated with or endorsed by DeepSeek.
+- **[pi agent](https://github.com/earendil-works/pi)** (MIT, Copyright Earendil Inc.) — an earlier version of this repo vendored a trimmed fork of it under `packages/`, before the move to DeepSeek Harness in `c54365f`. It is not part of the current tree, but it is still in this repository's git history.
+- Model tools call models published by Google (MedGemma 2, CellGemma, TxGemma), the OpenFold Consortium, MIT (Boltz-2) and Arc Institute (Evo 2); weights are licensed by their authors and gated on Hugging Face. See `docs/SETUP.md`.
+- MedQA fixture: Jin et al. 2020 ([arXiv 2009.13081](https://arxiv.org/abs/2009.13081)), MIT. See `fixtures/published-benchmarks.json`.
