@@ -1,0 +1,31 @@
+process.env.GATEWAY_API_KEY = "test-key";
+process.env.RESULTS_DIR = "/tmp/medlab-test-results";
+const { createServer } = await import("../gateway/server.mjs");
+import assert from "node:assert/strict";
+const s = createServer().listen(0);
+const base = `http://127.0.0.1:${s.address().port}`;
+const VALID = {
+  medgemma: { prompt: "hi" },
+  txgemma: { task_prompt: "Instructions: x\nQuestion: y\nAnswer:" },
+  cellgemma: { perturbation: "Drug name: x", source_genes: ["ACTB"], mean_global_genes: ["ACTB"] },
+  openfold3: { molecules: [{ type: "protein", sequence: "MKT" }] },
+  boltz2: { polymers: [{ molecule_type: "protein", sequence: "MKT" }] },
+  evo2: { sequence: "ACGT" },
+};
+const H = { authorization: "Bearer test-key", "content-type": "application/json" };
+assert.equal((await fetch(`${base}/v1/models`)).status, 401);
+assert.equal((await fetch(`${base}/v1/models`, { headers: { authorization: "Bearer bad" } })).status, 401);
+const list = await (await fetch(`${base}/v1/models`, { headers: H })).json();
+assert.equal(list.length, 6);
+for (const m of list) {
+  const r = await fetch(`${base}/v1/models/${m.id}/run`, { method: "POST", headers: H, body: JSON.stringify(VALID[m.id]) });
+  const j = await r.json();
+  assert.equal(r.status, 200); assert.equal(j.result.mock, true); assert.ok(j.notice);
+}
+assert.equal((await fetch(`${base}/v1/models/nope/run`, { method: "POST", headers: H, body: "{}" })).status, 404);
+const runs = await (await fetch(`${base}/v1/runs?limit=3`, { headers: H })).json();
+assert.equal(runs.length, 3);
+assert.equal((await (await fetch(`${base}/v1/runs/${runs[0].id}`, { headers: H })).json()).id, runs[0].id);
+assert.equal((await fetch(`${base}/v1/runs/00000000-0000-0000-0000-000000000000`, { headers: H })).status, 404);
+console.log("ok: 6 models, auth, mock, logging");
+s.close();

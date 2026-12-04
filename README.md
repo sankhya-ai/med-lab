@@ -1,24 +1,26 @@
-# pi-med-lab
+# Med-Lab harness
 
-A Pi package that turns the Pi agent into a biomedical research lab. Six model tools (MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2) call one API-key gateway. Research use only. Not a medical device.
+A biomedical research agent harness. Research use only. Not a medical device. Not for clinical decisions.
 
-## Status
-Draft. The gateway runs in mock mode until a model backend URL is set. The extension has not been loaded in Pi yet.
+It is a trimmed fork of the [pi agent](https://github.com/earendil-works/pi) (MIT, Copyright Earendil Inc., see LICENSE) with a med-lab package bundled in. Six model tools (MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2) sit behind one API-key gateway you host.
+
+## Layout
+- `packages/med-lab`: launcher (`medlab`), extension, skills, system prompt, gateway, eval, tests. Start here.
+- `packages/coding-agent`, `agent`, `ai`, `tui`, `schema`, `telemetry`, `codemode`, `mcp`: the agent runtime, kept from upstream.
 
 ## Run
 ```bash
-GATEWAY_API_KEY=secret npm run gateway     # mock mode, port 8787
-npm test                                   # smoke test
-MEDLAB_API_KEY=secret pi -e ./extensions/med-lab.ts
+npm install --legacy-peer-deps --ignore-scripts
+npm run hydrate:model-data && npm run build
+cd packages/med-lab
+GATEWAY_API_KEY=secret npm run gateway   # mock mode until backend URLs are set
+MEDLAB_API_KEY=secret npm start          # medlab launcher
+npm test
 ```
+Backends and keys: `packages/med-lab/docs/SETUP.md`.
 
-## Go live
-Set one URL per model on the gateway, and it switches from mock to real for that model:
-`MEDGEMMA_URL`, `CELLGEMMA_URL`, `TXGEMMA_URL` (vLLM, OpenAI-compatible), `OPENFOLD3_URL`, `BOLTZ2_URL`, `EVO2_URL` (NVIDIA NIM). `BACKEND_API_KEY` is sent to backends if set.
+## What was removed from upstream
+`chord`, `durable`, `env`, `evals` packages, `apps/`, nix, upstream CI/release workflows, husky hooks, release and publish scripts, examples, the standalone-bundle build step. Upstream docs remain in `packages/coding-agent/docs`.
 
-GPU needs per model are in the vendor docs (OpenFold3 32 GB+, Boltz-2 about 48 GB, Evo 2 40B needs Hopper). Run heavy models as on-demand jobs.
-
-Every run is appended to `results/runs.jsonl`.
-
-## Harness design
-Built on three mechanisms the MedicalHarness study (arXiv 2610.05778) isolates: tool exposure (models found via `lab_search`, not all listed), planning (`plan-and-verify` skill) and context (every run in an auditable ledger, read back with `lab_runs`). Pattern borrowed from Biomni (Science, 2026): plan the task, find tools, run, keep an auditable record.
+## Status
+See the PR description for what is and is not verified.
