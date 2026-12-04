@@ -1,7 +1,7 @@
 // Med-lab gateway: one API-key-protected HTTP front for all six models.
 // No dependencies. Run: GATEWAY_API_KEY=... node gateway/server.mjs
 import http from "node:http";
-import { appendFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
 import { randomUUID, timingSafeEqual } from "node:crypto";
 import { MODELS, mock } from "./models.mjs";
 
@@ -27,6 +27,15 @@ export function createServer() {
       if (req.method === "GET" && url.pathname === "/v1/models")
         return send(200, Object.entries(MODELS).map(([id, m]) => ({
           id, about: m.about, live: Boolean(process.env[m.env]) })));
+      if (req.method === "GET" && url.pathname === "/v1/runs") {
+        const n = Math.min(Number(url.searchParams.get("limit") ?? 20), 200);
+        return send(200, readRuns().slice(-n).reverse());
+      }
+      const rm = url.pathname.match(/^\/v1\/runs\/([0-9a-f-]{36})$/);
+      if (req.method === "GET" && rm) {
+        const hit = readRuns().find((r) => r.id === rm[1]);
+        return hit ? send(200, hit) : send(404, { error: "run not found" });
+      }
       const m = url.pathname.match(/^\/v1\/models\/([a-z0-9]+)\/run$/);
       if (req.method === "POST" && m) {
         const name = m[1];
@@ -43,6 +52,12 @@ export function createServer() {
       send(e.status ?? 500, { error: String(e.message ?? e) });
     }
   });
+}
+
+function readRuns() {
+  const f = `${LOG}/runs.jsonl`;
+  if (!existsSync(f)) return [];
+  return readFileSync(f, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 }
 
 function authed(req) {
