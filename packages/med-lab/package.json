@@ -9,7 +9,8 @@
     "test": "node test/smoke.mjs && node test/contract.mjs && node test/ui.mjs",
     "eval:medqa": "node eval/medqa.mjs",
     "start": "node bin/medlab.mjs",
-    "ui": "node ui/server.mjs"
+    "ui": "node ui/server.mjs",
+    "dsh": "node dsh/run.mjs"
   },
   "pi": {
     "extensions": [

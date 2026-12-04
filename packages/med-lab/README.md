@@ -15,6 +15,15 @@ MEDLAB_API_KEY=secret npm start
 ## UI
 `npm run ui` starts a web UI at http://127.0.0.1:3080. It runs the agent (pi, RPC mode) behind the scenes and shows chat, tool-call cards (mock results are badged and never shown as findings), a 3D structure viewer for PDB/mmCIF results (3Dmol.js from a CDN, needs internet) and the run ledger (set `MEDLAB_URL`, `MEDLAB_API_KEY`). Not yet built: plan review/approve step, result charts. Tested only against a fake agent plus a real `pi --mode rpc` start; never with a real model.
 
+## DeepSeek Harness (dsh) front end
+The same tools also load into DeepSeek Harness as a plugin (`dsh/med-lab-tools.ts`). Node 24+ required.
+```bash
+cd dsh && npm install && cd ..
+GATEWAY_API_KEY=k npm run gateway &
+MEDLAB_API_KEY=k npm run dsh -- --no-open   # web UI on 127.0.0.1:3080, set the model key in its settings
+```
+Checked: boots, the plugin module is accepted by its config loader, UI serves. Not checked: a model calling the tools (no DeepSeek key here).
+
 ## Go live
 Set one URL per model on the gateway, and it switches from mock to real for that model:
 `MEDGEMMA_URL`, `CELLGEMMA_URL`, `TXGEMMA_URL` (vLLM, OpenAI-compatible), `OPENFOLD3_URL`, `BOLTZ2_URL`, `EVO2_URL` (NVIDIA NIM). `BACKEND_API_KEY` is sent to backends if set.
