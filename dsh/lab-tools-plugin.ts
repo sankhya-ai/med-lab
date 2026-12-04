@@ -1,8 +1,8 @@
-// Med-Lab tools as a DeepSeek Harness (dsh) plugin: a thin wrapper over ../med-lab-tools (shared tool core). Research use only.
+// Med-Lab tools as a DeepSeek Harness (dsh) plugin: a thin wrapper over the med-lab-tools package (shared tool core, https://github.com/sankhya-ai/med-lab-tools). Research use only.
 import type { Context } from '@deepseek-ai/cordis'
 import { defineTool } from '@deepseek-ai/dsh-tools'
 // @ts-ignore plain .mjs, no types
-import { TOOLS } from '../med-lab-tools/src/tools.mjs'
+import { TOOLS } from 'med-lab-tools/tools'
 
 export const name = 'med-lab-tools'
 export const inject = ['tools']

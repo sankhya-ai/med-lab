@@ -6,8 +6,8 @@ Models: MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2. You host them
 
 ## Layout
 - `gateway/`: HTTP gateway with API-key auth, per-model adapters (mock until a backend URL is set), run ledger.
-- `dsh/`: the med-lab app plugin (`lab-tools-plugin.ts`, a wrapper over `med-lab-tools/`), launcher (`run.mjs`, also the `med-lab` command).
-- `med-lab-tools/`: the lab tools as a harness-neutral MCP server (Claude Code plugin, Codex, any MCP client), plus the lab skills (plan-and-verify, med-research). See its README.
+- `dsh/`: the med-lab app plugin (`lab-tools-plugin.ts`, a wrapper over the med-lab-tools package), launcher (`run.mjs`, also the `med-lab` command).
+- Lab tools (MCP server, Claude Code plugin, skills) live in their own repo, [sankhya-ai/med-lab-tools](https://github.com/sankhya-ai/med-lab-tools). dsh installs it as a git dependency (`dsh/package.json`).
 - `eval/`, `fixtures/`: MedQA smoke check (25 public questions).
 - `ondevice/`: uncompiled Swift package for on-device MedGemma (Mac/iOS), source only.
 - `docs/SETUP.md`: keys, backend URLs, request formats.
@@ -18,6 +18,7 @@ Needs Node 24+.
 npm test                                          # gateway smoke + contract tests
 GATEWAY_API_KEY=k npm run gateway                 # mock mode on :8787
 (cd dsh && npm install)                           # fetches the web app runtime from npm
+# med-lab-tools is a private GitHub repo, so npm needs GitHub access (SSH key or token) for that dependency.
 MEDLAB_API_KEY=k npm start -- --no-open           # prints a http://127.0.0.1:3080/?token=... URL
 ```
 Set a model key in the app's settings (or `DEEPSEEK_API_KEY` in the environment). Type `/plan <task>` in a session: the agent writes a lab plan and you approve it or request changes before any model runs.
