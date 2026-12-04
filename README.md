@@ -1,0 +1,21 @@
+# pi-med-lab
+
+A Pi package that turns the Pi agent into a biomedical research lab. Six model tools (MedGemma 2, CellGemma, TxGemma, OpenFold3, Boltz-2, Evo 2) call one API-key gateway. Research use only. Not a medical device.
+
+## Status
+Draft. The gateway runs in mock mode until a model backend URL is set. The extension has not been loaded in Pi yet.
+
+## Run
+```bash
+GATEWAY_API_KEY=secret npm run gateway     # mock mode, port 8787
+npm test                                   # smoke test
+MEDLAB_API_KEY=secret pi -e ./extensions/med-lab.ts
+```
+
+## Go live
+Set one URL per model on the gateway, and it switches from mock to real for that model:
+`MEDGEMMA_URL`, `CELLGEMMA_URL`, `TXGEMMA_URL` (vLLM, OpenAI-compatible), `OPENFOLD3_URL`, `BOLTZ2_URL`, `EVO2_URL` (NVIDIA NIM). `BACKEND_API_KEY` is sent to backends if set.
+
+GPU needs per model are in the vendor docs (OpenFold3 32 GB+, Boltz-2 about 48 GB, Evo 2 40B needs Hopper). Run heavy models as on-demand jobs.
+
+Every run is appended to `results/runs.jsonl`.
